@@ -18,10 +18,13 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long paymentId;
     private double amount;
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus status;
     private long invoiceNumber;
     @CreationTimestamp
-    private LocalDateTime paymentData;
+    private LocalDateTime paymentDate;
     private String paymentMethod;
+    private String transactionId;
     private String paymentStatus;
     @OneToOne
     @JoinColumn(name = "rentalId", nullable = false)
