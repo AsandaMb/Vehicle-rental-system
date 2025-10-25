@@ -15,13 +15,13 @@ public class RentalInfo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long RentalId;
+    private long rentalId;
     private double totalCost;
     private LocalDateTime pickUp;
     private  LocalDateTime dropOff;
     private int rentalPeriod;
     @ManyToOne
-    @JoinColumn(name = "employeeId", nullable = false)
+    @JoinColumn(name = "employeeId", nullable = true)
     private Employee employee;
     @ManyToOne
     @JoinColumn(name = "vehicleId", nullable = false)
@@ -30,4 +30,21 @@ public class RentalInfo {
     @JoinColumn(name = "customerId", nullable = false)
     private Customer customer;
 
+    @OneToOne(mappedBy = "rentalInfo", cascade = CascadeType.ALL)
+    private Payment payment;
+
+    @Enumerated(EnumType.STRING)
+    private RentalStatus status;
+
+    public boolean isActive() {
+        LocalDateTime now = LocalDateTime.now();
+        return now.isAfter(pickUp) && now.isBefore(dropOff) && status == RentalStatus.ACTIVE;
+    }
+
+    public boolean isAvailableForCancellation() {
+        return status == RentalStatus.NEW ||
+                (status == RentalStatus.CONFIRMED && LocalDateTime.now().isBefore(pickUp.minusHours(24)));
+    }
+
 }
+
